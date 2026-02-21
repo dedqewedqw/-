@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CramSchoolClub | Alpha Lab</title>
+
+  <!-- 引入 Tailwind CSS (CDN版本) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 引入 React 和 ReactDOM (CDN版本) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- 引入 Babel 用于在浏览器中实时编译 JSX代码 (CDN版本) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 全局自定义样式 (Glassmorphism & Gridline) -->
+  <style>
+    .glass { 
+      background: rgba(255,255,255,.04); 
+      border: 1px solid rgba(255,255,255,.10); 
+      backdrop-filter: blur(10px); 
+    }
+    .gridline {
+      background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: 0 0;
+      mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-[#070A12] text-zinc-100 font-sans selection:bg-amber-500 selection:text-black">
+  
+  <!-- React 应用挂载点 -->
+  <div id="root"></div>
+
+  <!-- React 逻辑代码 -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ----------------------------------------------------------------------
+    // 全局配置常量
+    // ----------------------------------------------------------------------
+    const TELEGRAM_LINK = "https://t.me/CramSchool_03";
+    const TWITTER_LINK  = "https://x.com/CramSchoolClub?s=20";
+    const FOUNDER_LINK  = "https://x.com/chongxian?s=20";
+
+    const COMMUNITY_BANNER_IMG = "1500x500.jpg";
+    const FOUNDER_AVATAR_IMG   = "GlBaF8IZ_400x400.jpg";
+
+    // 在线预览 Fallback 占位图 (当本地图片不存在时显示)
+    const BANNER_FALLBACK = "https://unavatar.io/twitter/CramSchoolClub";
+    const AVATAR_FALLBACK = "https://unavatar.io/twitter/chongxian";
+
+    // ----------------------------------------------------------------------
+    // 滚动动画包裹组件 
+    // ----------------------------------------------------------------------
+    const Reveal = ({ children, delay = 0, direction = 'up', className = '' }) => {
+      const [isVisible, setIsVisible] = useState(false);
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setIsVisible(true);
+              observer.unobserve(entry.target);
+            }
+          },
+          { threshold: 0.12 }
+        );
+
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      const directionClasses = {
+        up: 'translate-y-[18px]',
+        down: '-translate-y-[18px]',
+        left: 'translate-x-[18px]',
+        right: '-translate-x-[18px]',
+        none: 'translate-y-0 translate-x-0'
+      };
+
+      return (
+        <div
+          ref={ref}
+          className={`transition-all duration-750 ease-out ${className} ${
+            isVisible 
+              ? 'opacity-100 translate-y-0 translate-x-0' 
+              : `opacity-0 ${directionClasses[direction]}`
+          }`}
+          style={{ transitionDelay: `${delay}ms` }}
+        >
+          {children}
+        </div>
+      );
+    };
+
+    // ----------------------------------------------------------------------
+    // 主页面组件
+    // ----------------------------------------------------------------------
+    function App() {
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      return (
+        <div className="min-h-screen overflow-x-hidden">
+          {/* Top Nav */}
+          <header className="fixed top-0 left-0 right-0 z-50">
+            <div className="mx-auto max-w-6xl px-5">
+              <div className="mt-4 rounded-2xl glass">
+                <div className="h-14 px-4 flex items-center justify-between gap-6">
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+                    <div className="font-semibold tracking-wide hidden sm:block">CramSchoolClub</div>
+                    <div className="font-semibold tracking-wide sm:hidden">CramSchool</div>
+                    <div className="text-xs text-zinc-400 hidden lg:block">Alpha Lab · Prediction Markets</div>
+                  </div>
+                  
+                  <nav className="hidden md:flex gap-6 text-sm text-zinc-300 whitespace-nowrap">
+                    <a href="#story" className="hover:text-white transition-colors">Story</a>
+                    <a href="#product" className="hover:text-white transition-colors">Bot</a>
+                    <a href="#strategy" className="hover:text-white transition-colors">Strategy</a>
+                    <a href="#roadmap" className="hover:text-white transition-colors">Roadmap</a>
+                  </nav>
+                  
+                  <div className="hidden sm:flex gap-2 shrink-0">
+                    <a 
+                      href={TWITTER_LINK} 
+                      target="_blank" 
+                      rel="noreferrer" 
+                      className="px-4 py-2 rounded-full border border-white/15 hover:border-white/30 text-sm text-zinc-100 transition-colors whitespace-nowrap"
+                    >
+                      Follow X
+                    </a>
+                    <a 
+                      href={TELEGRAM_LINK} 
+                      target="_blank" 
+                      rel="noreferrer" 
+                      className="px-4 py-2 rounded-full bg-amber-500 text-black font-medium hover:bg-amber-400 text-sm transition-colors whitespace-nowrap"
+                    >
+                      Join TG
+                    </a>
+                  </div>
+
+                  {/* 移动端菜单按钮 */}
+                  <button 
+                    className="sm:hidden text-zinc-300 px-2"
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+              
+              {/* 移动端下拉菜单 */}
+              {mobileMenuOpen && (
+                <div className="sm:hidden mt-2 rounded-2xl glass p-4 flex flex-col gap-4">
+                  <a href="#story" onClick={() => setMobileMenuOpen(false)} className="text-sm text-zinc-300 hover:text-white">Story</a>
+                  <a href="#product" onClick={() => setMobileMenuOpen(false)} className="text-sm text-zinc-300 hover:text-white">Bot</a>
+                  <a href="#strategy" onClick={() => setMobileMenuOpen(false)} className="text-sm text-zinc-300 hover:text-white">Strategy</a>
+                  <a href="#roadmap" onClick={() => setMobileMenuOpen(false)} className="text-sm text-zinc-300 hover:text-white">Roadmap</a>
+                  <div className="flex flex-col gap-2 mt-2 pt-4 border-t border-white/10">
+                    <a href={TWITTER_LINK} target="_blank" rel="noreferrer" className="w-full text-center px-4 py-2 rounded-full border border-white/15 text-sm text-zinc-100">Follow X</a>
+                    <a href={TELEGRAM_LINK} target="_blank" rel="noreferrer" className="w-full text-center px-4 py-2 rounded-full bg-amber-500 text-black font-medium text-sm">Join TG</a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* Hero */}
+          <section className="pt-28 pb-20 relative overflow-hidden">
+            <div className="absolute inset-0">
+              <img 
+                src={COMMUNITY_BANNER_IMG} 
+                className="w-full h-full object-cover opacity-35" 
+                alt="banner"
+                onError={(e) => { e.target.onerror = null; e.target.src = BANNER_FALLBACK; }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-[#070A12]"></div>
+              <div className="absolute inset-0 gridline opacity-35"></div>
+            </div>
+
+            <div className="relative mx-auto max-w-6xl px-5">
+              <div className="grid lg:grid-cols-12 gap-10 items-start">
+                <div className="lg:col-span-7">
+                  <Reveal>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs text-zinc-200">
+                      <span className="text-amber-400">●</span>
+                      Telegram-native · Execution-first · Tools + Playbooks
+                    </div>
+
+                    <h1 className="mt-6 text-5xl md:text-7xl font-semibold leading-[1.02] tracking-tight">
+                      Alpha Lab for<br/>
+                      <span className="text-amber-400">Prediction Markets</span>
+                    </h1>
+
+                    <p className="mt-6 text-lg text-zinc-300 max-w-2xl">
+                      我们把预测市场的结构性机会，做成「可监控、可执行、可复盘」的系统：
+                      信号体系 + 风控框架 + 监控监控机器人，把信息优势转化为纪律化执行。
+                    </p>
+                  </Reveal>
+
+                  {/* Proof Bar */}
+                  <Reveal className="mt-10 grid sm:grid-cols-4 gap-3">
+                    <div className="rounded-2xl glass p-4">
+                      <div className="text-2xl font-semibold">5~10K</div>
+                      <div className="text-xs text-zinc-400 mt-1">Daily Active (DAU)</div>
+                    </div>
+                    <div className="rounded-2xl glass p-4">
+                      <div className="text-2xl font-semibold">周更复盘</div>
+                      <div className="text-xs text-zinc-400 mt-1">Playbooks & Reviews</div>
+                    </div>
+                    <div className="rounded-2xl glass p-4">
+                      <div className="text-2xl font-semibold">多事件</div>
+                      <div className="text-xs text-zinc-400 mt-1">Coverage (Events)</div>
+                    </div>
+                    <div className="rounded-2xl glass p-4">
+                      <div className="text-2xl font-semibold">24/7</div>
+                      <div className="text-xs text-zinc-400 mt-1">Bot Monitoring</div>
+                    </div>
+                  </Reveal>
+                </div>
+
+                {/* Founder Card */}
+                <div className="lg:col-span-5">
+                  <Reveal className="rounded-3xl glass overflow-hidden">
+                    <div className="p-6">
+                      <div className="flex items-center gap-4">
+                        <img 
+                          src={FOUNDER_AVATAR_IMG} 
+                          className="w-16 h-16 rounded-full object-cover border border-amber-400/80" 
+                          alt="founder"
+                          onError={(e) => { e.target.onerror = null; e.target.src = AVATAR_FALLBACK; }}
+                        />
+                        <div className="min-w-0">
+                          <div className="text-lg font-semibold truncate flex items-center gap-2">
+                            chongxian
+                            <a href={FOUNDER_LINK} target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-[#1DA1F2] transition-colors" title="Twitter">
+                              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L3.136 5.34l1.364-1.46zm8.652 14.542l-4.432-4.14 1.364-1.46 4.432 4.14-1.364 1.46zM22 12c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10zM12 4c-4.411 0-8 3.589-8 8s3.589 8 8 8 8-3.589 8-8-3.589-8-8-8zm1.096 11.238l-4.218-4.52 1.468-1.37 4.218 4.52-1.468 1.37z"></path></svg>
+                            </a>
+                          </div>
+                          <div className="text-sm text-amber-400 font-medium mt-0.5">
+                            Aptos 生态亚洲区中文大使 / 社区主理人
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="mt-4 text-sm text-zinc-300 leading-relaxed">
+                        深耕 Web3 链上生态，专注链上数据挖掘、自动化套利机器人开发与预测市场策略的实战落地，
+                        目标是为华语区玩家搭建高密度、强执行的 Alpha 社区。
+                      </p>
+
+                      <div className="mt-5 flex gap-2">
+                        <a href={FOUNDER_LINK} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-white text-black font-medium hover:bg-zinc-100 text-sm text-center transition-colors whitespace-nowrap">
+                          Follow Founder
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="px-6 pb-6">
+                      <div className="rounded-2xl bg-black/35 border border-white/10 p-4 text-xs text-zinc-300">
+                        <div className="flex items-center justify-between">
+                          <span className="text-zinc-400">Focus</span>
+                          <span className="text-amber-400">Prediction Markets · Automation</span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="text-zinc-400">Culture</span>
+                          <span>Data · Execution · Review</span>
+                        </div>
+                      </div>
+                    </div>
+                  </Reveal>
+
+                  {/* Community Card mini */}
+                  <Reveal className="mt-4 rounded-3xl glass overflow-hidden">
+                    <div className="h-28">
+                      <img 
+                        src={COMMUNITY_BANNER_IMG} 
+                        className="w-full h-full object-cover opacity-90" 
+                        alt="mini banner"
+                        onError={(e) => { e.target.onerror = null; e.target.src = BANNER_FALLBACK; }}
+                      />
+                    </div>
+                    <div className="p-6">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="text-lg font-semibold">CramSchoolClub 🔥</div>
+                          <div className="text-sm text-zinc-400">@CramSchoolClub · Builder 聚集地</div>
+                        </div>
+                        <div className="text-xs text-zinc-400">Official</div>
+                      </div>
+                      <div className="mt-4 flex gap-2">
+                        <a href={TWITTER_LINK} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full bg-amber-500 text-black font-medium hover:bg-amber-400 text-sm text-center transition-colors whitespace-nowrap">
+                          Follow X
+                        </a>
+                        <a href={TELEGRAM_LINK} target="_blank" rel="noreferrer" className="px-4 py-2 rounded-full border border-white/15 hover:border-white/30 text-sm text-center transition-colors whitespace-nowrap">
+                          Join TG
+                        </a>
+                      </div>
+                    </div>
+                  </Reveal>
+
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Sticky Story */}
+          <section id="story" className="py-20 border-t border-white/10">
+            <div className="mx-auto max-w-6xl px-5">
+              <Reveal>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">From Signal to Execution</h2>
+                <p className="mt-3 text-zinc-300 max-w-3xl">
+                  我们不是“押方向”，而是做可管理风险的结构性机会：识别错价 → 约束敞口 → 自动化监控与复盘迭代。
+                </p>
+              </Reveal>
+
+              <div className="mt-12 grid lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-5 lg:sticky lg:top-24 h-fit">
+                  <Reveal className="rounded-3xl glass p-6">
+                    <div className="text-sm text-zinc-400">Scroll narrative</div>
+                    <div className="mt-3 text-2xl font-semibold">
+                      A system, not a tip.
+                    </div>
+                    <p className="mt-3 text-zinc-300 text-sm leading-relaxed">
+                      机会是短暂的，方法是可复用的。我们把经验沉淀为 Playbooks，把监控做成工具，把风控做成规则。
+                    </p>
+                    <div className="mt-6 text-xs text-zinc-400">
+                      * 不承诺收益。强调风险与纪律化执行。
+                    </div>
+                  </Reveal>
+                </div>
+
+                <div className="lg:col-span-7 space-y-4">
+                  <Reveal className="rounded-3xl glass p-7">
+                    <div className="text-xs text-amber-400 font-medium">01 · Signal</div>
+                    <div className="mt-2 text-xl font-semibold">Structural Mispricing & Spreads</div>
+                    <p className="mt-3 text-zinc-300">
+                      关注市场微结构：盘口、流动性、成交异常、不同事件/不同平台之间的价格关系。
+                    </p>
+                  </Reveal>
+
+                  <Reveal className="rounded-3xl glass p-7">
+                    <div className="text-xs text-amber-400 font-medium">02 · Risk</div>
+                    <div className="mt-2 text-xl font-semibold">Risk-First Execution Framework</div>
+                    <p className="mt-3 text-zinc-300">
+                      滑点/手续费/延迟/流动性约束，分层进出场，限制敞口，确保策略在“坏情况下也能活着”。
+                    </p>
+                  </Reveal>
+
+                  <Reveal className="rounded-3xl glass p-7">
+                    <div className="text-xs text-amber-400 font-medium">03 · Automation</div>
+                    <div className="mt-2 text-xl font-semibold">Automated Monitoring & Review</div>
+                    <p className="mt-3 text-zinc-300">
+                      机器人负责盯盘与触发提醒，人负责决策与复盘。将信号分层，减少噪音，提高执行一致性。
+                    </p>
+                  </Reveal>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Product */}
+          <section id="product" className="py-20 border-t border-white/10 bg-black/15">
+            <div className="mx-auto max-w-6xl px-5">
+              <Reveal className="flex items-end justify-between gap-6">
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Monitoring Bot</h2>
+                  <p className="mt-3 text-zinc-300 max-w-3xl">
+                    把“盯盘”变成系统能力：更快发现异常、更少漏掉机会、更清晰提示风险。
+                  </p>
+                </div>
+                <div className="hidden md:block text-xs text-zinc-400">UI Mock</div>
+              </Reveal>
+
+              <div className="mt-10 grid lg:grid-cols-12 gap-6 items-start">
+                {/* Features */}
+                <div className="lg:col-span-6 grid sm:grid-cols-2 gap-4">
+                  <Reveal className="rounded-3xl glass p-6">
+                    <div className="text-sm text-amber-400 font-medium">Realtime</div>
+                    <div className="mt-2 font-semibold text-lg">实时监控</div>
+                    <p className="mt-2 text-sm text-zinc-300">价格/盘口/流动性与成交结构的持续追踪。</p>
+                  </Reveal>
+                  <Reveal className="rounded-3xl glass p-6">
+                    <div className="text-sm text-amber-400 font-medium">Alerts</div>
+                    <div className="mt-2 font-semibold text-lg">异常告警</div>
+                    <p className="mt-2 text-sm text-zinc-300">价差扩大、成交突变、挂单结构变化提醒。</p>
+                  </Reveal>
+                  <Reveal className="rounded-3xl glass p-6">
+                    <div className="text-sm text-amber-400 font-medium">Layers</div>
+                    <div className="mt-2 font-semibold text-lg">信号分层</div>
+                    <p className="mt-2 text-sm text-zinc-300">机会 / 风险 / 复盘记录，减少噪音。</p>
+                  </Reveal>
+                  <Reveal className="rounded-3xl glass p-6">
+                    <div className="text-sm text-amber-400 font-medium">Config</div>
+                    <div className="mt-2 font-semibold text-lg">可扩展配置</div>
+                    <p className="mt-2 text-sm text-zinc-300">事件类别、阈值、频率自定义，适配不同阶段。</p>
+                  </Reveal>
+                </div>
+
+                {/* Dashboard mock */}
+                <Reveal className="lg:col-span-6 rounded-3xl glass p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm text-zinc-300">Bot Dashboard</div>
+                    <div className="text-xs text-zinc-400">demo</div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-3 gap-3">
+                    <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                      <div className="text-xs text-zinc-400">Status</div>
+                      <div className="mt-2 text-lg font-semibold text-amber-400">Live</div>
+                    </div>
+                    <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                      <div className="text-xs text-zinc-400">Signals</div>
+                      <div className="mt-2 text-lg font-semibold">12</div>
+                    </div>
+                    <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                      <div className="text-xs text-zinc-400">Risk Flags</div>
+                      <div className="mt-2 text-lg font-semibold">3</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 rounded-2xl bg-black/35 border border-white/10 overflow-hidden">
+                    <div className="px-4 py-3 text-xs text-zinc-400 border-b border-white/10">Recent Alerts</div>
+                    <div className="divide-y divide-white/10 text-sm">
+                      <div className="px-4 py-3 flex items-center justify-between">
+                        <span className="text-zinc-200">Spread widening detected</span>
+                        <span className="text-amber-400 text-xs">Opportunity</span>
+                      </div>
+                      <div className="px-4 py-3 flex items-center justify-between">
+                        <span className="text-zinc-200">Liquidity drop warning</span>
+                        <span className="text-red-300 text-xs">Risk</span>
+                      </div>
+                      <div className="px-4 py-3 flex items-center justify-between">
+                        <span className="text-zinc-200">Orderbook structure shift</span>
+                        <span className="text-zinc-300 text-xs">Monitor</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 text-xs text-zinc-400">
+                    * Web dashboard / bot message screenshot.
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          </section>
+
+          {/* Strategy */}
+          <section id="strategy" className="py-20 border-t border-white/10">
+            <div className="mx-auto max-w-6xl px-5">
+              <Reveal>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Strategy Modules</h2>
+                <p className="mt-3 text-zinc-300 max-w-3xl">
+                  我们把策略内容按模块沉淀：框架（Framework）→ 玩法（Playbooks）→ 复盘（Reviews）。
+                </p>
+              </Reveal>
+
+              <div className="mt-10 grid md:grid-cols-3 gap-4">
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-amber-400 font-medium">Framework</div>
+                  <div className="mt-2 text-xl font-semibold">可复用的风控框架</div>
+                  <p className="mt-3 text-zinc-300 text-sm">以风险约束为核心，定义进入/退出、仓位与坏情景处理。</p>
+                </Reveal>
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-amber-400 font-medium">Playbooks</div>
+                  <div className="mt-2 text-xl font-semibold">结构性玩法库</div>
+                  <p className="mt-3 text-zinc-300 text-sm">围绕预测市场结构与错价，形成可执行的操作流程与检查清单。</p>
+                </Reveal>
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-amber-400 font-medium">Reviews</div>
+                  <div className="mt-2 text-xl font-semibold">周更复盘与迭代</div>
+                  <p className="mt-3 text-zinc-300 text-sm">记录与复盘是策略进化的燃料：减少“经验主义”，提升一致性。</p>
+                </Reveal>
+              </div>
+
+              <Reveal className="mt-8 rounded-3xl bg-amber-500/10 border border-amber-400/20 p-6">
+                <div className="text-sm text-amber-300 font-medium">Principle</div>
+                <div className="mt-2 text-zinc-200">
+                  不承诺收益，不做情绪喊单。我们只做：数据、规则、执行、复盘。
+                </div>
+              </Reveal>
+            </div>
+          </section>
+
+          {/* Roadmap */}
+          <section id="roadmap" className="py-20 border-t border-white/10 bg-black/15">
+            <div className="mx-auto max-w-6xl px-5">
+              <Reveal>
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Roadmap</h2>
+                <p className="mt-3 text-zinc-300 max-w-3xl">把社区能力产品化：工具、策略库、协作机制持续升级。</p>
+              </Reveal>
+
+              <div className="mt-10 grid md:grid-cols-3 gap-4">
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-zinc-400">Phase 1</div>
+                  <div className="mt-2 text-xl font-semibold">Bot v2</div>
+                  <ul className="mt-3 text-sm text-zinc-300 space-y-2 list-disc list-inside">
+                    <li>更多事件类别覆盖</li>
+                    <li>更细粒度阈值配置</li>
+                    <li>分层提醒与降噪</li>
+                  </ul>
+                </Reveal>
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-zinc-400">Phase 2</div>
+                  <div className="mt-2 text-xl font-semibold">Playbooks Library</div>
+                  <ul className="mt-3 text-sm text-zinc-300 space-y-2 list-disc list-inside">
+                    <li>策略模板与检查清单</li>
+                    <li>复盘结构化</li>
+                    <li>新人路径体系化</li>
+                  </ul>
+                </Reveal>
+                <Reveal className="rounded-3xl glass p-7">
+                  <div className="text-xs text-zinc-400">Phase 3</div>
+                  <div className="mt-2 text-xl font-semibold">Ecosystem</div>
+                  <ul className="mt-3 text-sm text-zinc-300 space-y-2 list-disc list-inside">
+                    <li>与生态/平台合作</li>
+                    <li>数据面板与研究输出</li>
+                    <li>更多自动化执行组件</li>
+                  </ul>
+                </Reveal>
+              </div>
+            </div>
+          </section>
+
+          {/* CTA */}
+          <section className="py-20 border-t border-white/10">
+            <div className="mx-auto max-w-6xl px-5">
+              <Reveal className="rounded-[28px] bg-gradient-to-br from-amber-500/20 via-white/5 to-white/0 border border-white/10 p-10">
+                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight">Join the Alpha Lab</h2>
+                <p className="mt-3 text-zinc-300 max-w-2xl">
+                  想要更系统地做预测市场策略？来 Telegram 参与讨论与复盘，获取机器人信号与策略更新。
+                </p>
+                <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                  <a href={TELEGRAM_LINK} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-full bg-amber-500 text-black font-medium hover:bg-amber-400 text-center transition-colors whitespace-nowrap">
+                    Join Telegram
+                  </a>
+                  <a href={TWITTER_LINK} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-full border border-white/15 hover:border-white/30 text-center transition-colors whitespace-nowrap">
+                    Follow X
+                  </a>
+                  <a href={FOUNDER_LINK} target="_blank" rel="noreferrer" className="px-6 py-3 rounded-full glass hover:border-white/25 text-center transition-colors whitespace-nowrap">
+                    Founder
+                  </a>
+                </div>
+                <p className="mt-4 text-xs text-zinc-400">
+                  仅供研究交流，不构成投资建议。参与前请充分了解风险与当地合规要求。
+                </p>
+              </Reveal>
+
+              <footer className="py-10 text-center text-sm text-zinc-500">
+                &copy; {new Date().getFullYear()} CramSchoolClub · Alpha Lab
+              </footer>
+            </div>
+          </section>
+
+        </div>
+      );
+    }
+
+    // 渲染应用
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
